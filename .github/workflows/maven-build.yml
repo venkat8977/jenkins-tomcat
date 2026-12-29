@@ -1,0 +1,33 @@
+name: Java Maven Build
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Build Application
+        run: mvn clean package
+
+      - name: Verify Build
+        run: ls -lh target/
+
+      - name: Upload WAR Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: java-build-artifact
+          path: target/*.war
+          if-no-files-found: error
